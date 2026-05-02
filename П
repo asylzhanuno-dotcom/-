@@ -1,0 +1,28 @@
+local lp = game.Players.LocalPlayer
+local char = lp.Character or lp.CharacterAdded:Wait()
+local root = char:WaitForChild("HumanoidRootPart")
+
+-- Путь к трофею на основе твоего скриншота
+local finishModel = workspace:WaitForChild("Finish")
+local trophy = finishModel:WaitForChild("Trophy")
+
+_G.TrophyFarm = true
+
+print("Начинаю авто-телепорт к трофею...")
+
+task.spawn(function()
+    while _G.TrophyFarm do
+        -- Пытаемся найти основной парт внутри модели Trophy для телепортации
+        local targetPart = trophy:FindFirstChild("Handle") or trophy:FindFirstChildWhichIsA("BasePart")
+        
+        if targetPart then
+            -- Телепортируем тебя чуть выше трофея, чтобы сработало касание (Touched)
+            root.CFrame = targetPart.CFrame + Vector3.new(0, 2, 0)
+        else
+            -- Если внутри модели только другие модели, телепортируемся к позиции самой модели
+            root.CFrame = trophy:GetModelCFrame() + Vector3.new(0, 2, 0)
+        end
+        
+        task.wait(0.5) -- Проверка каждые полсекунды
+    end
+end)
